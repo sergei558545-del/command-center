@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workspace AI Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f9; --panel:#ffffff; --line:#e6eaf1; --line2:#d6dde9;
+  --ink:#1a2233; --ink2:#5b6b85; --ink3:#94a3b8;
+  --blue:#2f6bff; --blue-soft:#eaf0ff; --blue-d:#1d4fd7;
+  --green:#22b573; --green-soft:#e7f7ef;
+  --yellow:#f5a623; --yellow-soft:#fdf3df;
+  --red:#e5484d; --red-soft:#fdecec;
+  --purple:#7c5cff; --purple-soft:#f0ecff;
+  --r:14px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 6px 16px -8px rgba(16,24,40,.08);
+  font-family:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-size:14px;display:flex;overflow:hidden}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+
+/* ───── SIDEBAR ───── */
+.side{width:228px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 16px 14px}
+.brand-logo{width:38px;height:38px;border-radius:10px;background:#0f1b33;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.brand-name{font-weight:800;font-size:15px;letter-spacing:.01em}
+.brand-sub{font-size:11px;color:var(--ink3);font-weight:500}
+.navsec{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--ink3);
+  text-transform:uppercase;padding:16px 16px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;margin:1px 8px;padding:8px 10px;
+  border-radius:9px;cursor:pointer;color:var(--ink2);font-weight:500;font-size:13.5px;transition:.12s}
+.nav-item:hover{background:var(--bg);color:var(--ink)}
+.nav-item.on{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.nav-item .ni{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-item .star{color:var(--yellow);font-size:13px}
+.side-user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.user-name{font-weight:600;font-size:13px}
+.user-role{font-size:11px;color:var(--ink3)}
+
+/* ───── MAIN ───── */
+.main{flex:1;height:100vh;overflow-y:auto;padding:22px 26px 40px}
+.header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.header-logo{width:58px;height:58px;border-radius:16px;background:#0f1b33;display:grid;place-items:center;font-size:30px;flex-shrink:0}
+.header h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.header p{color:var(--ink2);font-size:13.5px;margin-top:3px}
+.header-actions{margin-left:auto;display:flex;gap:8px}
+.btn{padding:8px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.12s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ───── STAT CARDS ───── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.stat-ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.stat-title{font-weight:700;font-size:14px}
+.stat-sub{font-size:12px;color:var(--ink2);margin-top:1px}
+.zone-dots{display:flex;gap:14px;margin-left:auto}
+.zd{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.dot{width:9px;height:9px;border-radius:50%}
+
+/* ───── CARDS / SECTIONS ───── */
+.grid-main{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 18px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.card-head .ci{width:30px;height:30px;border-radius:9px;background:var(--blue-soft);display:grid;place-items:center;font-size:14px}
+.card-head h2{font-size:15px;font-weight:700}
+.card-link{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--blue);cursor:pointer}
+.card-link:hover{text-decoration:underline}
+
+/* ───── TASK TABLE ───── */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:7px 10px;font-size:11.5px;font-weight:600;color:var(--ink3);
+  border-bottom:1px solid var(--line);text-transform:none}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer;transition:.1s}
+tbody tr:hover{background:#fafbfd}
+.pr{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;display:inline-block}
+.pr-high{background:var(--red-soft);color:var(--red)}
+.pr-mid{background:var(--yellow-soft);color:#b07b14}
+.pr-low{background:var(--blue-soft);color:var(--blue)}
+.st{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-work{background:var(--blue-soft);color:var(--blue)}
+.st-plan{background:#f1f3f7;color:var(--ink2)}
+.st-done{background:var(--green-soft);color:var(--green)}
+.assignee{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+.mini-av{width:24px;height:24px;border-radius:50%;color:#fff;display:inline-grid;place-items:center;font-size:10px;font-weight:700}
+
+/* ───── QUICK LAUNCH ───── */
+.ql-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ql{border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center;
+  cursor:pointer;transition:.15s;background:var(--panel)}
+.ql:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(47,107,255,.35)}
+.ql-ico{width:44px;height:44px;border-radius:12px;margin:0 auto 9px;display:grid;place-items:center;font-size:20px}
+.ql-name{font-weight:700;font-size:13px;margin-bottom:3px}
+.ql-sub{font-size:11px;color:var(--ink2);line-height:1.4}
+
+/* ───── 3-COL ROW ───── */
+.grid-3{display:grid;grid-template-columns:1.1fr 1.2fr 1.3fr;gap:14px;margin-bottom:14px}
+
+/* zones table */
+.zt td{font-size:12.5px;padding:8px 8px}
+.zt th{font-size:11px}
+.zlabel{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px}
+
+/* KPI tiles */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi-val{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.kpi-val.green{color:var(--green)} .kpi-val.red{color:var(--red)} .kpi-val.blue{color:var(--blue)}
+.kpi-label{font-size:11px;color:var(--ink2);font-weight:500;margin-top:3px;line-height:1.35}
+
+/* integrations */
+.integ td{padding:7px 8px;font-size:12.5px}
+.istat{font-size:11.5px;font-weight:700}
+.istat.on{color:var(--green)} .istat.off{color:var(--ink3)}
+.istat.mon{color:var(--blue)} .istat.plan{color:var(--yellow)}
+
+/* ───── SCHEDULE ───── */
+.sched{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.sch{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--panel)}
+.sch-time{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px;color:var(--blue)}
+.sch-freq{font-size:10.5px;color:var(--ink3);margin-top:1px}
+.sch-name{font-size:12px;font-weight:600;margin-top:6px;line-height:1.35}
+
+/* ───── TOAST ───── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;border-radius:11px;
+  padding:11px 18px;font-size:13px;font-weight:600;z-index:99;animation:fadeUp .2s ease;box-shadow:0 10px 30px -8px rgba(0,0,0,.3)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media(max-width:1200px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid-main,.grid-3{grid-template-columns:1fr}
+  .sched{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px){
+  .side{display:none}
+  .ql-grid{grid-template-columns:repeat(2,1fr)}
+  .sched{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ═════════ SIDEBAR ═════════ -->
+<aside class="side">
+  <div class="brand">
+    <div class="brand-logo">🤖</div>
+    <div>
+      <div class="brand-name">Workspace AI</div>
+      <div class="brand-sub">Command Center</div>
+    </div>
+  </div>
+
+  <div class="nav-item on" onclick="scrollToEl('top',this)"><span class="ni">🏠</span>Главная</div>
+  <div class="nav-item" onclick="scrollToEl('sec-today',this)"><span class="ni">📅</span>Сегодня</div>
+  <div class="nav-item" onclick="scrollToEl('sec-launch',this)"><span class="ni">⚡</span>Быстрый запуск</div>
+  <div class="nav-item" onclick="scrollToEl('sec-zones',this)"><span class="ni">🛡️</span>Зоны данных</div>
+  <div class="nav-item" onclick="scrollToEl('sec-kpi',this)"><span class="ni">📊</span>KPI и аналитика</div>
+  <div class="nav-item" onclick="scrollToEl('sec-integ',this)"><span class="ni">🔗</span>Интеграции</div>
+  <div class="nav-item" onclick="scrollToEl('sec-sched',this)"><span class="ni">⏰</span>Расписание</div>
+
+  <div class="navsec">Навигация</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/a212f55cec744dc28975ce005d9d6c76')"><span class="ni">🔄</span>AI Workflows</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/9c285c86c19482afa8e401197e35f42f')"><span class="ni">🏢</span>Company OS (v1.6)</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/9068e8b8a14946b3a0855b41ad60a479')"><span class="ni">🏆</span>База тендеров</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/37c85c86c1948139a720e217d5d10f31')"><span class="ni">📖</span>Справочник системы</div>
+  <div class="nav-item" onclick="openURL('https://claude.ai')"><span class="ni">🤖</span>Claude AI</div>
+
+  <div class="navsec">Избранное</div>
+  <div class="nav-item" onclick="launch('Разобрать тендер','tender_analyze')"><span class="star">⭐</span>Разобрать тендер</div>
+  <div class="nav-item" onclick="launch('Создать КП','kp_school')"><span class="star">⭐</span>Создать КП</div>
+  <div class="nav-item" onclick="launch('Контроль оплат','finance')"><span class="star">⭐</span>Контроль оплат</div>
+  <div class="nav-item" onclick="launch('Юридический мониторинг','legal')"><span class="star">⭐</span>Юридический мониторинг</div>
+
+
+  <div class="navsec">Company OS</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/d8285c86c19483dfb6fb012a630ab699')"><span class="ni">📋</span>Дашборд</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/f2885c86c1948298a9fa01322c0491a0')"><span class="ni">✅</span>Задачи</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/62585c86c19483eeba09011ec900f463')"><span class="ni">📁</span>Проекты</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/a2585c86c194833181b0811c93c24c5a')"><span class="ni">👥</span>Команда</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/b5385c86c19482eca37e81e48f3e053a')"><span class="ni">📞</span>Встречи/Звонки</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/f7b85c86c194833484a681ad4639f0b1')"><span class="ni">🤝</span>Клиенты</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/45985c86c19483fcab2a01abf1ec9ec1')"><span class="ni">🧾</span>Счета</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/ec385c86c1948271951901c70feb6fdc')"><span class="ni">📈</span>Доходы</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/b5f85c86c194822b9f3081122cec82c8')"><span class="ni">📉</span>Расходы</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/81085c86c19482ae859e014f9ef2928e')"><span class="ni">💳</span>Оплаты клиентов</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/38b85c86c1948218a2228188acc93d56')"><span class="ni">💸</span>Оплаты сотрудникам</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/bf385c86c194832cb36c810f0ca1eac2')"><span class="ni">🔄</span>Подписки</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/1c085c86c194839894560189354eaa52')"><span class="ni">🔖</span>Закладки</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/76b85c86c19482d2a478816a09067881')"><span class="ni">🗂️</span>Портфолио</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/0e985c86c194838193bf814ca451ce8c')"><span class="ni">🛠️</span>Услуги</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/f7e85c86c19482c28b5b8159558de10c')"><span class="ni">🎯</span>Цели</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/62e85c86c1948376a291016f31ad6c69')"><span class="ni">🧮</span>Калькулятор</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/2c585c86c194822b9d2a01011f775b47')"><span class="ni">🗄️</span>Архив</div>
+  <div class="nav-item" onclick="openURL('https://app.notion.com/p/3bd85c86c19482c192d381c26cf1ae54')"><span class="ni">💾</span>Базы данных</div>
+
+  <div class="side-user">
+    <div class="avatar">СС</div>
+    <div>
+      <div class="user-name">Сергей С.</div>
+      <div class="user-role">Владелец</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═════════ MAIN ═════════ -->
+<main class="main" id="top">
+
+  <div class="header">
+    <div class="header-logo">🤖</div>
+    <div>
+      <h1>Workspace AI Command Center</h1>
+      <p>Единый штаб управления тендерами, КП, документами, оплатами, AI-процессами и аналитикой</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="openURL('https://app.notion.com/p/9c285c86c19482afa8e401197e35f42f')">📂 Notion</button>
+      <button class="btn" onclick="toast('Скопировано в буфер')">⋯</button>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-ico" style="background:var(--blue-soft)">🚀</div>
+      <div><div class="stat-title">Фаза 1 активна</div><div class="stat-sub">Внедрение фундамента</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico" style="background:var(--green-soft)">％</div>
+      <div><div class="stat-title">НДС 16%</div><div class="stat-sub">Включено во все КП</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico" style="background:var(--purple-soft)">🏛️</div>
+      <div><div class="stat-title">Маржа мин. 25%</div><div class="stat-sub">Бизнес-правило</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico" style="background:var(--blue-soft)">🛡️</div>
+      <div style="flex:1"><div class="stat-title">Режим данных</div></div>
+      <div class="zone-dots">
+        <span class="zd"><span class="dot" style="background:var(--green)"></span>Green</span>
+        <span class="zd"><span class="dot" style="background:var(--yellow)"></span>Yellow</span>
+        <span class="zd"><span class="dot" style="background:var(--red)"></span>Red</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODAY + QUICK LAUNCH -->
+  <div class="grid-main">
+    <div class="card" id="sec-today">
+      <div class="card-head">
+        <div class="ci">📅</div><h2>Сегодня</h2>
+        <span class="card-link" onclick="addTask()">+ Задача</span>
+      </div>
+      <table>
+        <thead><tr><th>Приоритет</th><th>Задача</th><th>Дедлайн</th><th>Статус</th><th></th></tr></thead>
+        <tbody id="task-body"></tbody>
+      </table>
+      <div style="margin-top:10px"><span class="card-link" onclick="openURL('https://app.notion.com/p/9068e8b8a14946b3a0855b41ad60a479')">Открыть базу тендеров →</span></div>
+    </div>
+
+    <div class="card" id="sec-launch">
+      <div class="card-head"><div class="ci">⚡</div><h2>Быстрый запуск</h2></div>
+      <div class="ql-grid">
+        <div class="ql" onclick="launch('Разобрать тендер','tender_analyze')">
+          <div class="ql-ico" style="background:var(--blue-soft)">📋</div>
+          <div class="ql-name">Разобрать тендер</div>
+          <div class="ql-sub">Анализ тендерной документации</div>
+        </div>
+        <div class="ql" onclick="launch('Создать КП','kp_school')">
+          <div class="ql-ico" style="background:var(--purple-soft)">📝</div>
+          <div class="ql-name">Создать КП</div>
+          <div class="ql-sub">Генерация коммерческого предложения</div>
+        </div>
+        <div class="ql" onclick="launch('Перевести каталог CN','catalog_cn')">
+          <div class="ql-ico" style="background:var(--red-soft)">🇨🇳</div>
+          <div class="ql-name">Перевести каталог CN</div>
+          <div class="ql-sub">Перевод и адаптация каталогов</div>
+        </div>
+        <div class="ql" onclick="launch('Отчёт недели','analytics_report')">
+          <div class="ql-ico" style="background:var(--blue-soft)">📊</div>
+          <div class="ql-name">Отчёт недели</div>
+          <div class="ql-sub">Еженедельная аналитика и отчёт</div>
+        </div>
+        <div class="ql" onclick="launch('AI Content Factory','doc_metodichka')">
+          <div class="ql-ico" style="background:var(--blue-soft)">🤖</div>
+          <div class="ql-name">AI Content Factory</div>
+          <div class="ql-sub">Генерация контента и материалов</div>
+        </div>
+        <div class="ql" onclick="launch('Юридический мониторинг','legal')">
+          <div class="ql-ico" style="background:var(--yellow-soft)">⚖️</div>
+          <div class="ql-name">Юридический мониторинг</div>
+          <div class="ql-sub">Мониторинг законов и рисков в РК</div>
+        </div>
+        <div class="ql" onclick="openURL('https://online.moysklad.ru')">
+          <div class="ql-ico" style="background:var(--yellow-soft)">📦</div>
+          <div class="ql-name">Склад и поставки</div>
+          <div class="ql-sub">Склад, цены, поставки и остатки</div>
+        </div>
+        <div class="ql" onclick="launch('Контент и Telegram','marketing_post')">
+          <div class="ql-ico" style="background:var(--blue-soft)">✈️</div>
+          <div class="ql-name">Контент и Telegram</div>
+          <div class="ql-sub">Посты, рассылки и уведомления</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONES + KPI + INTEGRATIONS -->
+  <div class="grid-3">
+    <div class="card" id="sec-zones">
+      <div class="card-head"><div class="ci">🛡️</div><h2>Зоны данных</h2></div>
+      <table class="zt">
+        <thead><tr><th>Зона</th><th>Что сюда относится</th><th>Правило использования</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="zlabel"><span class="dot" style="background:var(--green)"></span>Зелёная</span></td>
+            <td>каталоги, посты, методички, скрипты</td>
+            <td>можно во внешний AI</td>
+          </tr>
+          <tr>
+            <td><span class="zlabel"><span class="dot" style="background:var(--yellow)"></span>Жёлтая</span></td>
+            <td>ТЗ, тендеры, КП, цены, контакты</td>
+            <td>только после обезличивания</td>
+          </tr>
+          <tr>
+            <td><span class="zlabel"><span class="dot" style="background:var(--red)"></span>Красная</span></td>
+            <td>выписки, ФОТ, ИИН, базы, счета</td>
+            <td>только локально в РК / Ollama</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" id="sec-kpi">
+      <div class="card-head"><div class="ci">📈</div><h2>KPI — Статус системы</h2></div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val blue">12</div><div class="kpi-label">Рабочих процессов</div></div>
+        <div class="kpi"><div class="kpi-val">4</div><div class="kpi-label">Ежедневных процессов</div></div>
+        <div class="kpi"><div class="kpi-val">4</div><div class="kpi-label">Еженедельных</div></div>
+        <div class="kpi"><div class="kpi-val green">25%</div><div class="kpi-label">Мин. маржа</div></div>
+        <div class="kpi"><div class="kpi-val red" style="font-size:16px;padding-top:6px">локально 🔒</div><div class="kpi-label">Красная зона</div></div>
+        <div class="kpi"><div class="kpi-val blue">1</div><div class="kpi-label">Фаза внедрения</div></div>
+      </div>
+    </div>
+
+    <div class="card" id="sec-integ">
+      <div class="card-head"><div class="ci">🔗</div><h2>Интеграции</h2></div>
+      <table class="integ">
+        <thead><tr><th>Сервис</th><th>Назначение</th><th>Статус</th></tr></thead>
+        <tbody>
+          <tr onclick="openURL('https://claude.ai')"><td>🤖 Claude API</td><td>AI-анализ, генерация, перевод</td><td><span class="istat on">● Активен</span></td></tr>
+          <tr><td>🖥️ Ollama (локально)</td><td>Красная зона, контур РК</td><td><span class="istat off">● Настроить</span></td></tr>
+          <tr onclick="openURL('https://360.yandex.ru')"><td>☁️ Яндекс 360</td><td>Диск, Почта, Задачи, Телемост</td><td><span class="istat on">● Активен</span></td></tr>
+          <tr><td>✈️ Telegram Bot</td><td>Уведомления, заявки</td><td><span class="istat off">● Настроить</span></td></tr>
+          <tr><td>🔗 amoCRM</td><td>Воронка продаж, сделки</td><td><span class="istat on">● Активен</span></td></tr>
+          <tr onclick="openURL('https://online.moysklad.ru')"><td>📦 МойСклад</td><td>Склад, цены для КП</td><td><span class="istat on">● Активен</span></td></tr>
+          <tr onclick="openURL('https://goszakup.gov.kz')"><td>🏛️ zakup.gov.kz</td><td>Мониторинг тендеров</td><td><span class="istat mon">● Мониторинг</span></td></tr>
+          <tr><td>🔄 n8n / Make</td><td>Автоматизация зелёной зоны</td><td><span class="istat plan">● Планируется</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="card" id="sec-sched">
+    <div class="card-head"><div class="ci">⏰</div><h2>Расписание автопроцессов</h2></div>
+    <div class="sched">
+      <div class="sch"><div class="sch-time">08:00</div><div class="sch-freq">ежедневно</div><div class="sch-name">Мониторинг zakup.gov.kz</div></div>
+      <div class="sch"><div class="sch-time">08:30</div><div class="sch-freq">ежедневно</div><div class="sch-name">Контроль дедлайнов тендеров</div></div>
+      <div class="sch"><div class="sch-time">09:00</div><div class="sch-freq">ежедневно</div><div class="sch-name">Контроль оплат и дебиторки</div></div>
+      <div class="sch"><div class="sch-time">09:30</div><div class="sch-freq">ежедневно</div><div class="sch-name">Сводка непрочитанных писем</div></div>
+      <div class="sch"><div class="sch-time">08:00</div><div class="sch-freq">пятница</div><div class="sch-name">Отчёт собственнику</div></div>
+      <div class="sch"><div class="sch-time">16:00</div><div class="sch-freq">пятница</div><div class="sch-name">Контент-план на неделю</div></div>
+      <div class="sch"><div class="sch-time">10:00</div><div class="sch-freq">понедельник</div><div class="sch-name">Юридический мониторинг РК</div></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ───── Tasks (localStorage) ───── */
+const AV_COLORS = ['#2f6bff','#7c5cff','#22b573','#f5a623','#e5484d'];
+let tasks = JSON.parse(localStorage.getItem('wcc_tasks')||'null') || [
+  {id:1,pr:'high',name:'Проверить тендер',dl:'12 июн, 12:00',who:'Сергей С.',st:'work'},
+  {id:2,pr:'high',name:'Подготовить КП для школы',dl:'12 июн, 15:00',who:'Алия К.',st:'work'},
+  {id:3,pr:'mid',name:'Контроль оплат и дебиторки',dl:'13 июн, 10:00',who:'Данияр М.',st:'plan'},
+  {id:4,pr:'mid',name:'Юридический мониторинг',dl:'13 июн, 16:00',who:'Ерлан К.',st:'plan'},
+];
+function saveTasks(){localStorage.setItem('wcc_tasks',JSON.stringify(tasks));}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function renderTasks(){
+  const tb=document.getElementById('task-body');
+  const prL={high:'Высокий',mid:'Средний',low:'Низкий'};
+  const stL={work:'В работе',plan:'Запланировано',done:'Готово'};
+  tb.innerHTML=tasks.map((t,i)=>`
+    <tr onclick="cycleStatus(${t.id})" title="Клик — сменить статус">
+      <td><span class="pr pr-${t.pr}">${prL[t.pr]}</span></td>
+      <td style="font-weight:600">${t.name}</td>
+      <td style="color:var(--ink2)">${t.dl}</td>
+      <td><span class="st st-${t.st}">${stL[t.st]}</span></td>
+      <td><span style="color:var(--ink3);cursor:pointer" onclick="event.stopPropagation();delTask(${t.id})">✕</span></td>
+    </tr>`).join('');
+}
+function cycleStatus(id){
+  const t=tasks.find(x=>x.id===id); if(!t)return;
+  t.st = t.st==='plan'?'work': t.st==='work'?'done':'plan';
+  saveTasks(); renderTasks();
+}
+function delTask(id){ tasks=tasks.filter(t=>t.id!==id); saveTasks(); renderTasks(); }
+function addTask(){
+  const name=prompt('Название задачи:'); if(!name)return;
+  tasks.unshift({id:Date.now(),pr:'mid',name,dl:'без срока',who:'Сергей С.',st:'plan'});
+  saveTasks(); renderTasks(); toast('✅ Задача добавлена');
+}
+
+/* ───── Quick launch ───── */
+const SKILL_PROMPTS={
+  tender_analyze:'Разбери ТЗ тендера: предмет, КЗТИН, нормативы (ГОСО, СанПиН, Приказ МОН РК), требования к документам, риски, чек-лист. НДС 16%.',
+  kp_school:'Создай КП для школы/учреждения РК. НДС 16%, маржа 25%+, ссылки на нормативы МОН РК.',
+  catalog_cn:'Переведи каталог китайского оборудования на русский: характеристики, применение для учреждений РК.',
+  analytics_report:'Составь еженедельный отчёт: тендеры (подано/выиграно), КП, задачи, дебиторка, приоритеты.',
+  doc_metodichka:'Сгенерируй методичку лабораторной работы: цель, оборудование, ход работы, ТБ, задания.',
+  legal:'Юридический мониторинг РК: изменения в госзакупках, налогах, проверках. Что важно для поставщика оборудования.',
+  marketing_post:'Напиши пост для Telegram (B2B образовательный рынок Казахстана): крючок → проблема → решение → призыв.',
+  finance:'Проанализируй состояние оплат и дебиторки, составь список напоминаний клиентам.',
+};
+function launch(name,skill){
+  const p=SKILL_PROMPTS[skill]||name;
+  navigator.clipboard.writeText(p).then(()=>{
+    toast('📋 Промт «'+name+'» скопирован — вставь в Claude');
+    setTimeout(()=>window.open('https://claude.ai','_blank'),600);
+  }).catch(()=>{ window.open('https://claude.ai','_blank'); });
+}
+function openURL(u){window.open(u,'_blank');}
+function scrollToEl(id,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2600);
+}
+renderTasks();
+</script>
+</body>
+</html>
